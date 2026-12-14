@@ -8,7 +8,7 @@ from homeassistant.exceptions import ConfigEntryNotReady
 
 from datetime import timedelta
 
-from .const import DOMAIN, PLATFORMS, DEFAULT_PATH, DEFAULT_PATH_RT, DEFAULT_REFRESH_INTERVAL
+from .const import DOMAIN, PLATFORMS, DEFAULT_PATH, DEFAULT_PATH_RT, DEFAULT_REFRESH_INTERVAL, DEFAULT_LOCAL_STOP_REFRESH_INTERVAL
 from homeassistant.const import CONF_HOST
 from .coordinator import GTFSUpdateCoordinator, GTFSLocalStopUpdateCoordinator
 import voluptuous as vol
@@ -164,5 +164,13 @@ def setup(hass, config):
 
 async def update_listener(hass: HomeAssistant, entry: ConfigEntry):
     """Handle options update."""
-    hass.data[DOMAIN][entry.entry_id]['coordinator'].update_interval = timedelta(minutes=1)
+    coordinator = hass.data[DOMAIN][entry.entry_id]['coordinator']
+    if entry.data.get('device_tracker_id', None):
+        # local stops: the coordinator runs at the interval as set in the entity options
+        coordinator.update_interval = timedelta(
+            minutes=entry.options.get("local_stop_refresh_interval", DEFAULT_LOCAL_STOP_REFRESH_INTERVAL)
+        )
+    else:
+        # route-based: the coordinator always runs every minute to accomodate RT updates, the static data has its own timer in the coordinator
+        coordinator.update_interval = timedelta(minutes=1)
     return True
