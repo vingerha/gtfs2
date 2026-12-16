@@ -1482,22 +1482,22 @@ def check_datasource_index(hass, schedule, gtfs_dir, file):
     type= 'index' and tbl_name = 'trips' and name like '%route_id%';
     """
     sql_add_index_1 = f"""
-    create index gtfs2_stop_times_trip_id on stop_times(trip_id)
+    create index if not exists gtfs2_stop_times_trip_id on stop_times(trip_id)
     """
     sql_add_index_2 = f"""
-    create index gtfs2_stop_times_stop_id on stop_times(stop_id)
+    create index if not exists gtfs2_stop_times_stop_id on stop_times(stop_id)
     """
     sql_add_index_3 = f"""
-    create index gtfs2_shapes_shape_id on shapes(shape_id)
+    create index if not exists gtfs2_shapes_shape_id on shapes(shape_id)
     """
     sql_add_index_4 = f"""
-    create index gtfs2_stops_stop_name on stops(stop_name)
+    create index if not exists gtfs2_stops_stop_name on stops(stop_name)
     """    
     sql_add_index_5 = f"""
-    create index gtfs2_routes_route_type on routes(route_type)
+    create index if not exists gtfs2_routes_route_type on routes(route_type)
     """
     sql_add_index_6 = f"""
-    create index gtfs2_trips_route_id on trips(route_id)
+    create index if not exists gtfs2_trips_route_id on trips(route_id)
     """
     sql_check_route_agency = f"""
     SELECT count(*) as check_agency
@@ -2233,4 +2233,4 @@ async def get_trip_stops(hass, data):
     
     _LOGGER.debug("Tripstops returned: %s", _tripstops)
     schedule.engine.dispose()
-    return _tripstops       
+    return _tripstops
